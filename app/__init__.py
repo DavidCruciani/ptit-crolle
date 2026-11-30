@@ -28,8 +28,9 @@ def create_app():
     migrate.init_app(app, db, render_as_batch=True)
     login_manager.login_view = "account.login"
     login_manager.init_app(app)
-    app.config["SESSION_SQLALCHEMY"] = db
-    sess.init_app(app)
+    if not app.testing or app.config.get("SESSION_TYPE"):
+        app.config["SESSION_SQLALCHEMY"] = db
+        sess.init_app(app)
 
     from .home import home_blueprint
     from .account.account import account_blueprint
